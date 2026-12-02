@@ -22,11 +22,10 @@ Dynamic client registration (RFC 7591) and its management protocol (RFC 7592), s
 Resource indicators (RFC 8707), see [Resource indicators](../resource-indicators/): tokens that only one API accepts. Not for the device
 authorization request, only for the token requests of the device grant.
 
-Logout and revocation: RP-initiated logout (end-session endpoint), back-channel logout, token revocation
-(RFC 7009) and introspection (RFC 7662).
+Logout and revocation: RP-initiated logout (end-session endpoint), back-channel logout, front-channel logout (the sign-out
+page loads each client's logout URL in a hidden frame, see [Usage](../usage/)), token revocation (RFC 7009) and introspection (RFC 7662).
 
 Tokens: access tokens are RS256 JWTs of type `at+jwt` (RFC 9068) with a `jti`, a family id and the login
 session. Refresh tokens and codes are random 256-bit values and only their SHA-256 hash is stored.
 
-Not there yet: `prompt=consent` / `select_account` (refused as `invalid_request`), front-channel logout,
-DPoP / mTLS.
+Not there yet: `prompt=consent` / `select_account` (refused as `invalid_request`), DPoP / mTLS.

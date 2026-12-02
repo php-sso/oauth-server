@@ -24,6 +24,7 @@ final readonly class DiscoveryHandler implements RequestHandlerInterface
         private Responses $responses,
         private array $claims,
         private bool $registrationEnabled = false,
+        private bool $frontchannelLogoutSupported = false,
     ) {
     }
 
@@ -58,7 +59,8 @@ final readonly class DiscoveryHandler implements RequestHandlerInterface
             'introspection_endpoint_auth_methods_supported' => ['client_secret_basic', 'client_secret_post'],
             'backchannel_logout_supported' => true,
             'backchannel_logout_session_supported' => true,
-            'frontchannel_logout_supported' => false,
+            'frontchannel_logout_supported' => $this->frontchannelLogoutSupported,
+            'frontchannel_logout_session_supported' => $this->frontchannelLogoutSupported,
         ];
 
         if ($this->registrationEnabled) {

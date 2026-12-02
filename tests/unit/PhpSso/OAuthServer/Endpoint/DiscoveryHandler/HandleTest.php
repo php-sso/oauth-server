@@ -8,6 +8,7 @@ use Laminas\Diactoros\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use PhpSso\OAuthServer\Endpoint\DiscoveryHandler;
+use PhpSso\OAuthServer\Tests\Support\PlainLogoutUi;
 use PhpSso\OAuthServer\Tests\Support\TestServer;
 
 #[CoversMethod(DiscoveryHandler::class, 'handle')]
@@ -34,7 +35,7 @@ final class HandleTest extends TestCase
         self::assertSame(['openid', 'profile', 'email', 'api', 'client:register'], $metadata['scopes_supported']);
     }
 
-    public function testItAdvertisesBackChannelLogoutAndNoFrontChannelLogout(): void
+    public function testItAdvertisesBackAndFrontChannelLogout(): void
     {
         // Arrange
         $t = new TestServer();
@@ -45,7 +46,21 @@ final class HandleTest extends TestCase
         // Assert
         self::assertTrue($metadata['backchannel_logout_supported']);
         self::assertTrue($metadata['backchannel_logout_session_supported']);
+        self::assertTrue($metadata['frontchannel_logout_supported']);
+        self::assertTrue($metadata['frontchannel_logout_session_supported']);
+    }
+
+    public function testItDoesNotAdvertiseFrontChannelLogoutWhenTheLogoutPageCannotShowFrames(): void
+    {
+        // Arrange
+        $t = new TestServer(plainLogoutUi: new PlainLogoutUi());
+
+        // Act
+        $metadata = $t->json($t->server->discoveryHandler()->handle(new ServerRequest()));
+
+        // Assert
         self::assertFalse($metadata['frontchannel_logout_supported']);
+        self::assertFalse($metadata['frontchannel_logout_session_supported']);
     }
 
     public function testItListsTheRevocationAndIntrospectionEndpointsWhenConfigured(): void

@@ -29,6 +29,24 @@ Whenever your application ends a login session itself (the person signed out, an
 password was reset), call `$server->logoutService()->sessionEnded($sessionId, $userId)`: it revokes what the
 session issued and tells the clients that support back-channel logout.
 
+### Front-channel logout
+
+Back-channel logout needs no browser. Front-channel logout (OpenID Connect Front-Channel Logout 1.0) works the other way: the
+sign-out page loads each client's `frontchannel_logout_uri` in a hidden iframe, so the client ends its own session with its own
+cookies. It is for clients that cannot receive a server-to-server request.
+
+1. Implement `SupportsFrontchannelLogout` on your clients (`frontchannelLogoutUri()` and `frontchannelLogoutSessionRequired()`).
+   Registered clients (`ClientRegistration`) already do. When a client asks for the session, `iss` and `sid` are added to the URL.
+2. Implement `FrontchannelLogoutUi` instead of plain `LogoutUi`. Its `signedOutWithFrames()` gets the frame URLs and must render
+   them, then redirect only after they had a moment to load. Without it nothing changes and discovery says
+   `frontchannel_logout_supported: false`.
+3. Let the page frame the clients: put their origins in the `frame-src` of the page's Content-Security-Policy, and do not sandbox
+   the frames. Send `Cache-Control: no-store`.
+
+It only runs in the end-session flow, because a browser has to be there. A session an administrator ends has no browser, so
+only back-channel logout reaches the clients then. The person's browser is trusted to make the requests: a client that
+does not load never stops the sign-out.
+
 The signed-in person reaches the authorization handler through the request attributes
 `AuthorizationHandler::USER_ID` and `SESSION_ID`, which your own login middleware sets, plus `AUTH_TIME` (when they
 last actually authenticated) for `max_age` and `auth_time`, and `AMR` (how they authenticated: a list of RFC 8176 names such

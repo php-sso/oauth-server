@@ -145,6 +145,9 @@ final class ValidateTest extends TestCase
         yield 'http backchannel uri' => [['backchannel_logout_uri' => 'http://app.example/logout']];
         yield 'backchannel to an ip' => [['backchannel_logout_uri' => 'https://10.0.0.1/logout']];
         yield 'backchannel to localhost' => [['backchannel_logout_uri' => 'https://localhost/logout']];
+        yield 'http frontchannel uri' => [['frontchannel_logout_uri' => 'http://app.example/logout']];
+        yield 'frontchannel uri with a fragment' => [['frontchannel_logout_uri' => 'https://app.example/logout#x']];
+        yield 'frontchannel session flag not a boolean' => [['frontchannel_logout_uri' => 'https://app.example/logout', 'frontchannel_logout_session_required' => 'yes']];
     }
 
     public function testItAcceptsTheAuthorizationCodeAndRefreshGrantsTogether(): void
@@ -161,6 +164,20 @@ final class ValidateTest extends TestCase
         self::assertSame(['openid', 'profile'], $metadata->scopes);
         self::assertSame('https://app.example/logout', $metadata->backchannelLogoutUri);
         self::assertSame(['https://app.example/bye'], $metadata->postLogoutRedirectUris);
+    }
+
+    public function testItAcceptsAFrontchannelLogoutUriAndItsSessionFlag(): void
+    {
+        // Act
+        $metadata = $this->validator->validate([
+            'redirect_uris' => ['https://app.example/cb'],
+            'frontchannel_logout_uri' => 'https://app.example/frontchannel',
+            'frontchannel_logout_session_required' => true,
+        ]);
+
+        // Assert
+        self::assertSame('https://app.example/frontchannel', $metadata->frontchannelLogoutUri);
+        self::assertTrue($metadata->frontchannelLogoutSessionRequired);
     }
 
     public function testCustomSchemesCanBeSwitchedOff(): void

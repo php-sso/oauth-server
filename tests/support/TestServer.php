@@ -22,6 +22,7 @@ use PhpSso\OAuthServer\InMemory\InMemoryRevokedAccessTokens;
 use PhpSso\OAuthServer\InMemory\InMemorySessionRegistry;
 use PhpSso\OAuthServer\Jwt\StaticKeyProvider;
 use PhpSso\OAuthServer\Logout\LogoutSupport;
+use PhpSso\OAuthServer\Logout\LogoutUi;
 use PhpSso\OAuthServer\Pkce\Pkce;
 use PhpSso\OAuthServer\Registration\ClientsWithRegistrations;
 use PhpSso\OAuthServer\Registration\RegistrarPolicy;
@@ -61,7 +62,7 @@ final class TestServer
     public readonly AuthorizationServer $server;
     public readonly ServerConfig $config;
 
-    public function __construct(bool $requirePkceForConfidentialClients = true, ?ErrorResponder $browserErrors = null, bool $registration = true, ?RegistrarPolicy $registrarPolicy = null, ?ResourcePolicy $resourcePolicy = null)
+    public function __construct(bool $requirePkceForConfidentialClients = true, ?ErrorResponder $browserErrors = null, bool $registration = true, ?RegistrarPolicy $registrarPolicy = null, ?ResourcePolicy $resourcePolicy = null, ?LogoutUi $plainLogoutUi = null)
     {
         $this->clock = new FrozenClock();
         $this->claims = new TestClaimsProvider();
@@ -99,7 +100,7 @@ final class TestServer
             $this->refreshTokens,
             $this->devices,
             $this->revokedTokens,
-            new LogoutSupport($this->sessions, $this->terminator, $this->logoutUi, $this->http, new RequestFactory()),
+            new LogoutSupport($this->sessions, $this->terminator, $plainLogoutUi ?? $this->logoutUi, $this->http, new RequestFactory()),
             new ResponseFactory(),
             new StreamFactory(),
             ['sub', 'name', 'email'],

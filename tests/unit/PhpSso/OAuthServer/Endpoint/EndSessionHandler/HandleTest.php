@@ -10,7 +10,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PhpSso\OAuthServer\Endpoint\AuthorizationHandler;
 use PhpSso\OAuthServer\Endpoint\EndSessionHandler;
+use PhpSso\OAuthServer\Grant\GrantType;
 use PhpSso\OAuthServer\Tests\Support\JwtForge;
+use PhpSso\OAuthServer\Tests\Support\TestClient;
 use PhpSso\OAuthServer\Tests\Support\TestKeys;
 use PhpSso\OAuthServer\Tests\Support\TestServer;
 use Psr\Http\Message\ResponseInterface;
@@ -51,6 +53,35 @@ final class HandleTest extends TestCase
         self::assertCount(1, $this->t->http->sent);
         $refresh = $this->t->token(['grant_type' => 'refresh_token', 'refresh_token' => $this->t->str($tokens, 'refresh_token')], ['web', 's3cret']);
         self::assertSame('invalid_grant', $this->t->json($refresh)['error']);
+    }
+
+    public function testClientsWithAFrontchannelUriAreLoadedInFramesOnTheSignedOutPage(): void
+    {
+        // Arrange
+        $this->t->clients->add(new TestClient('other', [TestServer::REDIRECT], false, [GrantType::AuthorizationCode], ['openid'], null, null, [], 'https://other.example/logout', true));
+        $this->t->sessions->register('session-1', 'other');
+        $idToken = $this->t->str($this->t->signIn(), 'id_token');
+
+        // Act
+        $response = $this->endSession(['id_token_hint' => $idToken], signedIn: true);
+
+        // Assert
+        self::assertSame('signed out with frames', (string) $response->getBody());
+        self::assertSame(['https://other.example/logout?iss=https%3A%2F%2Fsso.example.com&sid=session-1'], $this->t->logoutUi->frameUrls);
+        self::assertSame('session-1', $this->t->logoutUi->endedSessionId);
+    }
+
+    public function testThePlainSignedOutPageIsUsedWhenNoClientWantsFrames(): void
+    {
+        // Arrange
+        $idToken = $this->t->str($this->t->signIn(), 'id_token');
+
+        // Act
+        $response = $this->endSession(['id_token_hint' => $idToken], signedIn: true);
+
+        // Assert
+        self::assertSame('signed out', (string) $response->getBody());
+        self::assertNull($this->t->logoutUi->frameUrls);
     }
 
     public function testItRedirectsToARegisteredPostLogoutUriWithTheState(): void

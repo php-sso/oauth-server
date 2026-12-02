@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhpSso\OAuthServer\Registration;
 
 use PhpSso\OAuthServer\Client\Client;
+use PhpSso\OAuthServer\Client\SupportsFrontchannelLogout;
 use PhpSso\OAuthServer\Client\SupportsLogout;
 use PhpSso\OAuthServer\Grant\GrantType;
 use PhpSso\OAuthServer\Token\TokenHash;
@@ -14,7 +15,7 @@ use PhpSso\OAuthServer\Token\TokenHash;
  * It is a {@see Client}, so your {@see \PhpSso\OAuthServer\Client\ClientRepository} can return it as it is.
  * Secrets are stored as hashes only; the plain values are shown once, in the registration response.
  */
-final readonly class ClientRegistration implements Client, SupportsLogout
+final readonly class ClientRegistration implements Client, SupportsLogout, SupportsFrontchannelLogout
 {
     /**
      * @param string|null $secretHash            {@see TokenHash::of()} of the client secret; null for a public client.
@@ -75,6 +76,16 @@ final readonly class ClientRegistration implements Client, SupportsLogout
     public function backchannelLogoutUri(): ?string
     {
         return $this->metadata->backchannelLogoutUri;
+    }
+
+    public function frontchannelLogoutUri(): ?string
+    {
+        return $this->metadata->frontchannelLogoutUri;
+    }
+
+    public function frontchannelLogoutSessionRequired(): bool
+    {
+        return $this->metadata->frontchannelLogoutSessionRequired;
     }
 
     public function postLogoutRedirectUris(): array

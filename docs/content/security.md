@@ -18,5 +18,8 @@ lead: Behaviour worth knowing before you go live.
 - Back-channel logout is one attempt per client with whatever timeout your PSR-18 client has, and never
   throws; the outcomes come back as `LogoutDelivery` objects for you to log or retry. If clients can register
   their own logout URIs, keep your HTTP client from reaching internal addresses.
+- Front-channel logout frames are loaded by the person's browser, so a client's logout URL can make that browser send requests
+  (with the client's own cookies). Only https URLs without a fragment are accepted at registration. Frame only origins you
+  list in your `frame-src`, and never let a client's page see more than the URL.
 - `RefreshTokenStore::revokeSession()` must revoke every token family created during the session, including
   families of clients that never got a refresh token, or their access tokens survive the logout.

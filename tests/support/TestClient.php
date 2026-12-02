@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace PhpSso\OAuthServer\Tests\Support;
 
 use PhpSso\OAuthServer\Client\Client;
+use PhpSso\OAuthServer\Client\SupportsFrontchannelLogout;
 use PhpSso\OAuthServer\Client\SupportsLogout;
 use PhpSso\OAuthServer\Grant\GrantType;
 
-final readonly class TestClient implements Client, SupportsLogout
+final readonly class TestClient implements Client, SupportsLogout, SupportsFrontchannelLogout
 {
     /**
      * @param list<string>    $redirectUris
@@ -25,6 +26,8 @@ final readonly class TestClient implements Client, SupportsLogout
         public ?string $secret = null,
         public ?string $backchannelLogoutUri = null,
         public array $postLogoutRedirectUris = [],
+        public ?string $frontchannelLogoutUri = null,
+        public bool $frontchannelLogoutSessionRequired = false,
     ) {
     }
 
@@ -56,6 +59,16 @@ final readonly class TestClient implements Client, SupportsLogout
     public function backchannelLogoutUri(): ?string
     {
         return $this->backchannelLogoutUri;
+    }
+
+    public function frontchannelLogoutUri(): ?string
+    {
+        return $this->frontchannelLogoutUri;
+    }
+
+    public function frontchannelLogoutSessionRequired(): bool
+    {
+        return $this->frontchannelLogoutSessionRequired;
     }
 
     public function postLogoutRedirectUris(): array

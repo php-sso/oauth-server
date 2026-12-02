@@ -2,6 +2,15 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Front-channel logout (OpenID Connect Front-Channel Logout 1.0). Clients implement the new `SupportsFrontchannelLogout`
+  (`frontchannelLogoutUri()`, `frontchannelLogoutSessionRequired()`), and your logout page implements the new `FrontchannelLogoutUi`
+  (`signedOutWithFrames()`) to load them in hidden frames. Nothing changes for an app that implements neither. Registered clients take
+  `frontchannel_logout_uri` and `frontchannel_logout_session_required`, and discovery advertises `frontchannel_logout_supported` and
+  `frontchannel_logout_session_supported` when the logout UI can show frames. `ClientMetadata` has two new trailing fields that
+  your stores must keep.
+
 ## 1.2.0 - 2026-11-24
 
 - Resource indicators (RFC 8707), off unless you pass a `ResourcePolicy` (`resourcePolicy:` on `AuthorizationServer`). The `resource` parameter

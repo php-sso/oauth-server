@@ -58,7 +58,8 @@ machine identity.
 Redirect URIs must be absolute, free of fragments and credentials, and `https`; `http` only for `localhost`, `127.0.0.1`
 and `[::1]`. Private-use schemes such as `com.example.app:/cb` are allowed for native apps (switch off with
 `allowCustomSchemeRedirects`); `javascript:`, `data:`, `file:` and similar never are. Informational URLs (`client_uri`,
-`logo_uri`, `tos_uri`, `policy_uri`) must be https. `backchannel_logout_uri` must be https and name a host, not an IP address.
+`logo_uri`, `tos_uri`, `policy_uri`) must be https. `backchannel_logout_uri` must be https and name a host, not an IP address. `frontchannel_logout_uri` must be https without a
+fragment, with the optional boolean `frontchannel_logout_session_required`.
 Errors use the RFC codes `invalid_redirect_uri` and `invalid_client_metadata`. Unknown fields are ignored; software
 statements are refused (`invalid_software_statement`).
 

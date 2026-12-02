@@ -12,6 +12,8 @@ use PhpSso\OAuthServer\Http\ErrorResponder;
 use PhpSso\OAuthServer\Http\Params;
 use PhpSso\OAuthServer\Jwt\InvalidJwt;
 use PhpSso\OAuthServer\Jwt\JwtDecoder;
+use PhpSso\OAuthServer\Logout\FrontchannelLogout;
+use PhpSso\OAuthServer\Logout\FrontchannelLogoutUi;
 use PhpSso\OAuthServer\Logout\LogoutService;
 use PhpSso\OAuthServer\Logout\LogoutUi;
 use PhpSso\OAuthServer\Logout\SessionTerminator;
@@ -27,7 +29,9 @@ use Psr\Http\Server\RequestHandlerInterface;
  * Without one, the person is asked to confirm first, so a stray link cannot sign them out.
  *
  * Ending a session means: your {@see SessionTerminator} marks it ended, the tokens issued during it are revoked,
- * and clients that registered a back-channel logout URI are told ({@see LogoutService}).
+ * and clients that registered a back-channel logout URI are told ({@see LogoutService}). Clients that registered a
+ * front-channel logout URI are loaded in hidden frames on the page that follows, when your {@see LogoutUi} implements
+ * {@see FrontchannelLogoutUi}.
  *
  * Who is signed in comes from the request attributes {@see AuthorizationHandler::USER_ID} and
  * {@see AuthorizationHandler::SESSION_ID}, as for the authorization endpoint.
@@ -42,6 +46,7 @@ final readonly class EndSessionHandler implements RequestHandlerInterface
         private LogoutService $logout,
         private LogoutUi $ui,
         private ErrorResponder $errors,
+        private ?FrontchannelLogout $frontchannel = null,
     ) {
     }
 
@@ -105,6 +110,10 @@ final readonly class EndSessionHandler implements RequestHandlerInterface
         if ($sessionId !== null && $subject !== null) {
             $this->terminator->terminate($sessionId);
             $this->logout->sessionEnded($sessionId, $subject);
+            $frames = $this->ui instanceof FrontchannelLogoutUi && $this->frontchannel !== null ? $this->frontchannel->frameUrls($sessionId) : [];
+            if ($frames !== [] && $this->ui instanceof FrontchannelLogoutUi) {
+                return $this->ui->signedOutWithFrames($request, $redirect, $sessionId, $frames);
+            }
         } else {
             $sessionId = null;
         }

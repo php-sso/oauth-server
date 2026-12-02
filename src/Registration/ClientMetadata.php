@@ -33,6 +33,8 @@ final readonly class ClientMetadata
         public ?string $softwareVersion = null,
         public ?string $backchannelLogoutUri = null,
         public array $postLogoutRedirectUris = [],
+        public ?string $frontchannelLogoutUri = null,
+        public bool $frontchannelLogoutSessionRequired = false,
     ) {
     }
 
@@ -64,6 +66,8 @@ final readonly class ClientMetadata
             'software_version' => $this->softwareVersion,
             'backchannel_logout_uri' => $this->backchannelLogoutUri,
             'post_logout_redirect_uris' => $this->postLogoutRedirectUris,
+            'frontchannel_logout_uri' => $this->frontchannelLogoutUri,
+            'frontchannel_logout_session_required' => $this->frontchannelLogoutUri === null ? null : $this->frontchannelLogoutSessionRequired,
         ];
 
         return array_filter($fields, static fn (mixed $v): bool => $v !== null && $v !== []);

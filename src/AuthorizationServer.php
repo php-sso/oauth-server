@@ -37,6 +37,8 @@ use PhpSso\OAuthServer\Jwt\JwtDecoder;
 use PhpSso\OAuthServer\Jwt\JwtEncoder;
 use PhpSso\OAuthServer\Jwt\KeyProvider;
 use PhpSso\OAuthServer\Logout\BackchannelLogout;
+use PhpSso\OAuthServer\Logout\FrontchannelLogout;
+use PhpSso\OAuthServer\Logout\FrontchannelLogoutUi;
 use PhpSso\OAuthServer\Logout\LogoutService;
 use PhpSso\OAuthServer\Logout\LogoutSupport;
 use PhpSso\OAuthServer\Middleware\BearerTokenMiddleware;
@@ -187,6 +189,7 @@ final readonly class AuthorizationServer
     {
         return new EndSessionHandler(
             $this->config, $this->clients, $this->decoder, $this->logout->terminator, $this->logoutService(), $this->logout->ui, $this->browserErrors,
+            new FrontchannelLogout($this->config, $this->clients, $this->logout->sessions),
         );
     }
 
@@ -267,7 +270,7 @@ final readonly class AuthorizationServer
 
     public function discoveryHandler(): DiscoveryHandler
     {
-        return new DiscoveryHandler($this->config, $this->endpoints, $this->responses, $this->claimNames, $this->registrations !== null && ($this->registrarPolicy === null || $this->registrarPolicy->anyRegistrar()));
+        return new DiscoveryHandler($this->config, $this->endpoints, $this->responses, $this->claimNames, $this->registrations !== null && ($this->registrarPolicy === null || $this->registrarPolicy->anyRegistrar()), $this->logout->ui instanceof FrontchannelLogoutUi);
     }
 
     /**

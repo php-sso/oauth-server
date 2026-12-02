@@ -72,6 +72,8 @@ final readonly class ClientMetadataValidator
             softwareVersion: $this->text($input, 'software_version', 100),
             backchannelLogoutUri: $this->backchannelUri($input),
             postLogoutRedirectUris: $this->uriList($input, 'post_logout_redirect_uris'),
+            frontchannelLogoutUri: $this->frontchannelUri($input),
+            frontchannelLogoutSessionRequired: $this->flag($input, 'frontchannel_logout_session_required'),
         );
     }
 
@@ -200,6 +202,17 @@ final readonly class ClientMetadataValidator
         return $uri;
     }
 
+    /** @param array<array-key, mixed> $input */
+    private function frontchannelUri(array $input): ?string
+    {
+        $uri = $this->url($input, 'frontchannel_logout_uri');
+        if ($uri !== null && str_contains($uri, '#')) {
+            throw OAuthException::invalidClientMetadata('The frontchannel_logout_uri must not have a fragment.');
+        }
+
+        return $uri;
+    }
+
     /**
      * @param array<array-key, mixed> $input
      *
@@ -241,6 +254,17 @@ final readonly class ClientMetadataValidator
         $value = $this->string($input, $field);
         if ($value !== null && (mb_strlen($value) > $max || preg_match('/[\x00-\x1F\x7F]/', $value) === 1)) {
             throw OAuthException::invalidClientMetadata("The {$field} is too long or contains control characters.");
+        }
+
+        return $value;
+    }
+
+    /** @param array<array-key, mixed> $input */
+    private function flag(array $input, string $field): bool
+    {
+        $value = $input[$field] ?? false;
+        if (!is_bool($value)) {
+            throw OAuthException::invalidClientMetadata("The {$field} must be true or false.");
         }
 
         return $value;
