@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.3.0 - 2026-12-02
 
 - Front-channel logout (OpenID Connect Front-Channel Logout 1.0). Clients implement the new `SupportsFrontchannelLogout`
   (`frontchannelLogoutUri()`, `frontchannelLogoutSessionRequired()`), and your logout page implements the new `FrontchannelLogoutUi`
